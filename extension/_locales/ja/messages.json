@@ -1,0 +1,11 @@
+{
+  "extName": {
+    "message": "SoroiDesk Diff - 完全ローカルCSV・テキスト差分比較"
+  },
+  "extDesc": {
+    "message": "社外秘データも安心の100%オフライン比較。Shift-JIS/UTF-8混在CSVのキー列突合、テキスト差分ハイライト、CSV・HTML差分レポート出力に対応。"
+  },
+  "extActionTitle": {
+    "message": "SoroiDesk Diff を開く"
+  }
+}

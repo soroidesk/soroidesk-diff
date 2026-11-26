@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SoroiDesk Diff</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="icons/icon32.png" alt="SoroiDesk Diff" class="brand-icon">
+      <h1>SoroiDesk Diff</h1>
+      <span class="badge badge-offline" data-i18n="badgeOffline">100% ローカル処理 / 外部送信なし</span>
+    </div>
+    <div class="top-actions">
+      <button id="planBadgeBtn" class="plan-pill plan-free" type="button">Free</button>
+      <button id="langToggleBtn" class="btn-ghost" type="button">EN</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="mode-tabs" role="tablist">
+      <button id="tabCsvBtn" class="tab-btn active" type="button" role="tab" aria-selected="true" data-i18n="tabCsv">
+        CSV / TSV テーブル比較
+      </button>
+      <button id="tabTextBtn" class="tab-btn" type="button" role="tab" aria-selected="false" data-i18n="tabText">
+        テキスト / 設定ファイル比較
+      </button>
+    </nav>
+
+    <!-- ==================== CSV / TSV DIFF WORKSPACE ==================== -->
+    <section id="csvWorkspace" class="workspace">
+      <div class="dual-drop-grid">
+        <div id="csvOldDrop" class="drop-card">
+          <div class="drop-card-head">
+            <span class="side-badge side-old" data-i18n="labelOldSide">比較元 (Old)</span>
+            <button id="csvOldClearBtn" class="btn-link hidden" type="button" data-i18n="clearBtn">クリア</button>
+          </div>
+          <p class="drop-title" data-i18n="csvOldDropTitle">旧CSV / TSV をドロップ</p>
+          <p id="csvOldName" class="file-name muted" data-i18n="noFileSelected">未選択</p>
+          <div class="file-meta">
+            <span id="csvOldEnc" class="tag hidden">-</span>
+            <span id="csvOldRows" class="tag hidden">-</span>
+          </div>
+          <label class="btn btn-secondary btn-sm">
+            <span data-i18n="selectFileBtn">ファイルを選択</span>
+            <input type="file" id="csvOldInput" accept=".csv,.tsv,.txt" hidden>
+          </label>
+        </div>
+
+        <div id="csvNewDrop" class="drop-card">
+          <div class="drop-card-head">
+            <span class="side-badge side-new" data-i18n="labelNewSide">比較先 (New)</span>
+            <button id="csvNewClearBtn" class="btn-link hidden" type="button" data-i18n="clearBtn">クリア</button>
+          </div>
+          <p class="drop-title" data-i18n="csvNewDropTitle">新CSV / TSV をドロップ</p>
+          <p id="csvNewName" class="file-name muted" data-i18n="noFileSelected">未選択</p>
+          <div class="file-meta">
+            <span id="csvNewEnc" class="tag hidden">-</span>
+            <span id="csvNewRows" class="tag hidden">-</span>
+          </div>
+          <label class="btn btn-secondary btn-sm">
+            <span data-i18n="selectFileBtn">ファイルを選択</span>
+            <input type="file" id="csvNewInput" accept=".csv,.tsv,.txt" hidden>
+          </label>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2 data-i18n="csvSettingsTitle">比較設定・プリセット</h2>
+          <div class="btn-group">
+            <button id="csvSwapBtn" class="btn btn-sm btn-secondary" type="button" data-i18n="swapBtn">左右入替</button>
+            <button id="csvClearAllBtn" class="btn btn-sm btn-danger-outline" type="button" data-i18n="clearAllBtn">すべてクリア</button>
+          </div>
+        </div>
+
+        <div class="controls-grid">
+          <label class="field">
+            <span data-i18n="labelDelimiter">区切り文字</span>
+            <select id="csvDelimiter">
+              <option value="auto" data-i18n="optDelimAuto">自動判別</option>
+              <option value="," data-i18n="optDelimComma">カンマ (,)</option>
+              <option value="tab" data-i18n="optDelimTab">タブ (TSV)</option>
+              <option value=";" data-i18n="optDelimSemi">セミコロン (;)</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span data-i18n="labelMatchMode">突合方式</span>
+            <select id="csvMatchMode">
+              <option value="key" data-i18n="optMatchKey">キー列で突合（並び順が違っても照合）</option>
+              <option value="index" data-i18n="optMatchIndex">行番号順で突合（1行目同士を比較）</option>
+            </select>
+          </label>
+
+          <div class="field checkbox-stack">
+            <label class="chk"><input type="checkbox" id="csvHasHeader" checked> <span data-i18n="optHasHeader">1行目をヘッダーとして扱う</span></label>
+            <label class="chk"><input type="checkbox" id="csvTrimWs"> <span data-i18n="optTrimWs">前後空白を無視</span></label>
+          </div>
+
+          <div class="field checkbox-stack">
+            <label class="chk"><input type="checkbox" id="csvIgnoreCase"> <span data-i18n="optIgnoreCase">英字の大文字/小文字を無視</span></label>
+            <label class="chk"><input type="checkbox" id="csvDiffOnly" checked> <span data-i18n="optDiffOnly">差分がある行のみ表示</span></label>
+          </div>
+        </div>
+
+        <div id="csvColConfigBox" class="col-config-box hidden">
+          <div id="csvKeySelectorWrap" class="col-group">
+            <div class="col-group-title" data-i18n="labelKeyCols">キー列（複数選択可・例: 商品ID / 社員番号）</div>
+            <div id="csvKeyColsList" class="chip-list"></div>
+          </div>
+          <div class="col-group">
+            <div class="col-group-title" data-i18n="labelIgnoreCols">比較から除外する列（例: 更新日時 / 連番）</div>
+            <div id="csvIgnoreColsList" class="chip-list"></div>
+          </div>
+        </div>
+
+        <div class="preset-bar">
+          <div class="preset-left">
+            <select id="presetSelect"></select>
+            <button id="applyPresetBtn" class="btn btn-sm btn-secondary" type="button" data-i18n="applyPresetBtn">適用</button>
+            <button id="deletePresetBtn" class="btn btn-sm btn-danger-outline" type="button" data-i18n="deletePresetBtn">削除</button>
+          </div>
+          <div class="preset-right">
+            <input type="text" id="presetNameInput" class="input-sm" placeholder="プリセット名">
+            <button id="savePresetBtn" class="btn btn-sm btn-secondary" type="button" data-i18n="savePresetBtn">設定を保存</button>
+            <button id="csvRunBtn" class="btn btn-primary" type="button" data-i18n="runCompareBtn">差分を比較</button>
+          </div>
+        </div>
+        <div id="presetMsg" class="inline-msg"></div>
+      </div>
+
+      <div id="csvLimitBanner" class="limit-banner hidden">
+        <div id="csvLimitText" class="limit-text"></div>
+        <button id="csvLimitUpgradeBtn" class="btn btn-sm btn-primary" type="button" data-i18n="upgradeProBtn">Pro を有効化 ($7 買い切り)</button>
+      </div>
+
+      <div id="csvDupWarn" class="warn-banner hidden"></div>
+
+      <div id="csvResultSection" class="panel hidden">
+        <div class="result-toolbar">
+          <div class="summary-badges">
+            <span class="s-badge s-total"><span data-i18n="sumTotal">総件数</span>: <strong id="sumCsvTotal">0</strong></span>
+            <span class="s-badge s-changed"><span data-i18n="sumChanged">変更</span>: <strong id="sumCsvChanged">0</strong></span>
+            <span class="s-badge s-added"><span data-i18n="sumAdded">追加</span>: <strong id="sumCsvAdded">0</strong></span>
+            <span class="s-badge s-removed"><span data-i18n="sumRemoved">削除</span>: <strong id="sumCsvRemoved">0</strong></span>
+            <span class="s-badge s-same"><span data-i18n="sumUnchanged">一致</span>: <strong id="sumCsvUnchanged">0</strong></span>
+          </div>
+          <div class="btn-group">
+            <button id="exportDiffCsvBtn" class="btn btn-sm btn-secondary" type="button" data-i18n="exportDiffCsvBtn">差分CSV出力 (Pro)</button>
+            <button id="exportCsvHtmlBtn" class="btn btn-sm btn-primary" type="button" data-i18n="exportHtmlReportBtn">提出用HTMLレポート出力 (Pro)</button>
+          </div>
+        </div>
+        <p id="csvPreviewNote" class="muted note-line"></p>
+        <div id="csvEmptyState" class="empty-state hidden" data-i18n="noDiffFound">差分はありませんでした（完全一致）。</div>
+        <div class="table-wrap">
+          <table class="diff-table">
+            <thead id="csvDiffTableHead"></thead>
+            <tbody id="csvDiffTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TEXT / CONFIG DIFF WORKSPACE ==================== -->
+    <section id="textWorkspace" class="workspace hidden">
+      <div class="dual-text-grid">
+        <div class="text-card">
+          <div class="drop-card-head">
+            <span class="side-badge side-old" data-i18n="labelOldSide">比較元 (Old)</span>
+            <div class="btn-group">
+              <span id="textOldMeta" class="muted small-meta"></span>
+              <label class="btn btn-xs btn-secondary">
+                <span data-i18n="loadFileBtn">ファイル読込</span>
+                <input type="file" id="textOldFile" accept=".txt,.md,.json,.xml,.csv,.tsv,.ini,.cfg,.yaml,.yml,.sql,.log,.html,.css,.js" hidden>
+              </label>
+            </div>
+          </div>
+          <textarea id="textOldArea" class="code-area" spellcheck="false" placeholder="比較元テキストを貼り付け、またはファイルをドロップ..."></textarea>
+        </div>
+
+        <div class="text-card">
+          <div class="drop-card-head">
+            <span class="side-badge side-new" data-i18n="labelNewSide">比較先 (New)</span>
+            <div class="btn-group">
+              <span id="textNewMeta" class="muted small-meta"></span>
+              <label class="btn btn-xs btn-secondary">
+                <span data-i18n="loadFileBtn">ファイル読込</span>
+                <input type="file" id="textNewFile" accept=".txt,.md,.json,.xml,.csv,.tsv,.ini,.cfg,.yaml,.yml,.sql,.log,.html,.css,.js" hidden>
+              </label>
+            </div>
+          </div>
+          <textarea id="textNewArea" class="code-area" spellcheck="false" placeholder="比較先テキストを貼り付け、またはファイルをドロップ..."></textarea>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="text-toolbar">
+          <div class="text-opts">
+            <label class="chk"><input type="checkbox" id="textIgnoreWs"> <span data-i18n="optIgnoreWsText">行頭・行末の空白を無視</span></label>
+            <label class="chk"><input type="checkbox" id="textIgnoreCase"> <span data-i18n="optIgnoreCase">英字の大文字/小文字を無視</span></label>
+            <label class="chk"><input type="checkbox" id="textIgnoreBlank"> <span data-i18n="optIgnoreBlank">空行を無視</span></label>
+            <label class="chk"><input type="checkbox" id="textDiffOnly"> <span data-i18n="optDiffOnlyLines">差分箇所のみ表示</span></label>
+          </div>
+          <div class="btn-group">
+            <button id="textSwapBtn" class="btn btn-sm btn-secondary" type="button" data-i18n="swapBtn">左右入替</button>
+            <button id="textClearBtn" class="btn btn-sm btn-danger-outline" type="button" data-i18n="clearBtn">クリア</button>
+            <button id="textRunBtn" class="btn btn-primary" type="button" data-i18n="runCompareBtn">差分を比較</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="textLimitBanner" class="limit-banner hidden">
+        <div id="textLimitText" class="limit-text"></div>
+        <button id="textLimitUpgradeBtn" class="btn btn-sm btn-primary" type="button" data-i18n="upgradeProBtn">Pro を有効化 ($7 買い切り)</button>
+      </div>
+
+      <div id="textResultSection" class="panel hidden">
+        <div class="result-toolbar">
+          <div class="summary-badges">
+            <span class="s-badge s-changed"><span data-i18n="sumChanged">変更</span>: <strong id="sumTextChanged">0</strong></span>
+            <span class="s-badge s-added"><span data-i18n="sumAdded">追加</span>: <strong id="sumTextAdded">0</strong></span>
+            <span class="s-badge s-removed"><span data-i18n="sumRemoved">削除</span>: <strong id="sumTextRemoved">0</strong></span>
+            <span class="s-badge s-same"><span data-i18n="sumUnchanged">一致</span>: <strong id="sumTextUnchanged">0</strong></span>
+          </div>
+          <div class="btn-group">
+            <button id="exportTextHtmlBtn" class="btn btn-sm btn-primary" type="button" data-i18n="exportHtmlReportBtn">提出用HTMLレポート出力 (Pro)</button>
+          </div>
+        </div>
+        <div id="textEmptyState" class="empty-state hidden" data-i18n="noDiffFound">差分はありませんでした（完全一致）。</div>
+        <div class="table-wrap">
+          <table class="text-diff-table">
+            <thead>
+              <tr>
+                <th class="ln-col">#</th>
+                <th data-i18n="labelOldSide">比較元 (Old)</th>
+                <th class="ln-col">#</th>
+                <th data-i18n="labelNewSide">比較先 (New)</th>
+              </tr>
+            </thead>
+            <tbody id="textDiffBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== LICENSE MODAL ==================== -->
+  <div id="licenseModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 data-i18n="modalTitle">SoroiDesk Diff Pro ライセンス</h2>
+        <button id="closeModalBtn" class="btn-icon" type="button" aria-label="Close">&times;</button>
+      </div>
+
+      <div id="modalContextNotice" class="context-notice hidden"></div>
+      <div id="licenseStatusBox" class="license-status-box"></div>
+
+      <div class="pro-benefits">
+        <h3 data-i18n="proBenefitsTitle">Pro プラン ($7.00 買い切り・最大3台・月額課金なし)</h3>
+        <ul>
+          <li data-i18n="proBenefit1">CSVテーブル比較の行数無制限（無料は100データ行まで）</li>
+          <li data-i18n="proBenefit2">テキスト・設定ファイル比較の行数無制限（無料は300行まで）</li>
+          <li data-i18n="proBenefit3">差分CSVエクスポート（Excel文字化け対策 UTF-8 BOM付き）</li>
+          <li data-i18n="proBenefit4">監査・レビュー提出用HTML差分レポート出力（単一ファイル完結）</li>
+          <li data-i18n="proBenefit5">比較プリセットの無制限保存（無料は1件まで）</li>
+        </ul>
+        <a id="buyProLink" class="btn btn-primary btn-block" href="#" target="_blank" rel="noopener noreferrer" data-i18n="buyProBtn">
+          Pro ライセンスを購入 ($7.00 買い切り)
+        </a>
+      </div>
+
+      <div class="license-form">
+        <label class="field">
+          <span data-i18n="labelLicenseKey">購入済みライセンスキーを入力</span>
+          <input type="text" id="licenseKeyInput" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off">
+        </label>
+        <div class="modal-actions">
+          <button id="activateKeyBtn" class="btn btn-primary" type="button" data-i18n="activateBtn">有効化する</button>
+          <button id="revalidateBtn" class="btn btn-secondary hidden" type="button" data-i18n="revalidateBtn">再確認</button>
+          <button id="deactivateBtn" class="btn btn-danger-outline hidden" type="button" data-i18n="deactivateBtn">この端末を解除</button>
+        </div>
+        <div id="licenseMessage" class="license-msg"></div>
+      </div>
+
+      <p class="muted modal-foot" data-i18n="modalPrivacyNote">
+        ※ 比較ファイルの内容は一切外部送信されません。通信はライセンス認証時（api.polar.sh）のみ発生します。
+      </p>
+    </div>
+  </div>
+
+  <script src="lib/encoding.min.js"></script>
+  <script src="config.js"></script>
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

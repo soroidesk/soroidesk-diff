@@ -1,0 +1,11 @@
+{
+  "extName": {
+    "message": "SoroiDesk Diff - Local CSV & Text Diff Tool"
+  },
+  "extDesc": {
+    "message": "100% local CSV table & text diff tool. Auto-detects Shift-JIS/UTF-8, matches by key columns, and exports CSV/HTML diff reports offline."
+  },
+  "extActionTitle": {
+    "message": "Open SoroiDesk Diff"
+  }
+}
