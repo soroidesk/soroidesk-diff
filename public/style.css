@@ -132,3 +132,7 @@ footer a:hover { text-decoration: underline; }
 .guide-list a { font-weight: 700; color: #1d4ed8; text-decoration: none; }
 .guide-list a:hover { text-decoration: underline; }
 .guide-list p { margin: 4px 0 0; font-size: 13px; color: #475569; }
+
+.tool-card-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.tool-card-head img { width: 40px; height: 40px; border-radius: 8px; }
+.tool-card-head h3 { margin: 0; }
