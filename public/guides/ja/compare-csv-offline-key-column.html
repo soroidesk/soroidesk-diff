@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>社外秘CSVの差分比較をオフラインで行う方法（キー列突合・文字コード混在対応） | SoroiDesk Diff</title>
+  <meta name="description" content="商品マスタや顧客リストなどの社外秘CSVを外部サーバーへ送信せず、行順違い・Shift-JIS/UTF-8混在のままキー列で正確に差分比較し、差分CSVやHTMLレポートを出力する手順を解説します。">
+  <link rel="canonical" href="https://soroidesk-diff.pages.dev/guides/ja/compare-csv-offline-key-column">
+  <link rel="alternate" hreflang="ja" href="https://soroidesk-diff.pages.dev/guides/ja/compare-csv-offline-key-column">
+  <link rel="alternate" hreflang="en" href="https://soroidesk-diff.pages.dev/guides/en/compare-two-csv-files-offline-by-key">
+  <link rel="alternate" hreflang="x-default" href="https://soroidesk-diff.pages.dev/guides/en/compare-two-csv-files-offline-by-key">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="brand" href="/">
+        <img src="/icon128.png" alt="SoroiDesk Diff Logo">
+        <span>SoroiDesk Diff</span>
+      </a>
+      <nav class="nav-links">
+        <a href="/">製品トップ</a>
+        <a href="/#guides">ガイド一覧</a>
+        <a href="/#pricing">料金</a>
+        <a href="/privacy">プライバシーポリシー</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">SoroiDesk Diff</a> &gt; ガイド（日本語） &gt; CSVのオフライン差分比較（キー列突合）
+    </nav>
+
+    <article class="doc-card">
+      <h1>社外秘CSVの差分比較をオフラインで行う方法（キー列突合・文字コード混在対応）</h1>
+      <p class="muted">最終更新日: 2026年11月27日 &nbsp;|&nbsp; <a href="/guides/en/compare-two-csv-files-offline-by-key">Read in English</a></p>
+
+      <p>
+        商品マスタ・在庫一覧・社員名簿・システム移行前後の出力CSVなど、「先月分と今月分でどこが変わったか」を確認する実務は頻繁に発生します。
+        しかし、社用PCにフリーソフト（WinMerge等）をインストールできない環境や、情報セキュリティ規程でオンライン比較サイトへファイルをアップロードできない職場では、比較作業そのものが大きな負担になります。
+      </p>
+
+      <h2>1. 単純なテキスト比較やExcel目視で失敗する3つの理由</h2>
+      <ul>
+        <li><strong>行の並び順が変わると全行が差分になる：</strong> データベース出力や別システム由来のCSVでは、同じレコードでも出力順が入れ替わることが多く、単純な行番号比較では「実質変更がない行」まで大量の差分として検出されます。</li>
+        <li><strong>更新日時・連番などのノイズ列が邪魔をする：</strong> <code>更新日時</code> や <code>抽出時刻</code> の列が全行で変わっていると、本来確認すべき「単価変更」「在庫増減」などの実質差分が埋もれてしまいます。</li>
+        <li><strong>Shift-JISとUTF-8の混在による文字化け：</strong> 旧システム（Shift-JIS）と新システム（UTF-8）のCSVをそのまま比べると、文字コード違いだけで全行不一致になったり、Excelで開いた瞬間に文字化け・先頭ゼロ消失が起きたりします。</li>
+      </ul>
+
+      <h2>2. Excel標準機能（関数・Power Query）で比較する場合の限界</h2>
+      <p>
+        Excelだけで厳密に突合するには、新旧CSVをPower Queryで文字コード指定インポートし、先頭ゼロ列を文字列型へ固定したうえで、<code>XLOOKUP</code> やマージクエリで全列を比較するシートを組む必要があります。
+      </p>
+      <div class="callout">
+        <strong>実務上の課題：</strong> 1回限りの数行なら手作業で対応できても、列数が多いマスタや毎月の定型チェックでは「数式の範囲漏れ」「追加行と削除行の片側見落とし」「上司・監査向けエビデンス作成の手間」が発生しやすくなります。
+      </div>
+
+      <h2>3. ブラウザ内100%オフラインでCSVをキー列突合する手順</h2>
+      <p>
+        Microsoft Edge拡張機能 <strong>SoroiDesk Diff</strong> を使えば、フリーソフトの追加インストールも外部サーバーへの送信も不要で、ブラウザ内メモリだけで高精度なCSV/TSVテーブル比較が完結します。
+      </p>
+      <ol>
+        <li>Edgeのツールバーから <strong>SoroiDesk Diff</strong> を開き、<strong>「CSV / TSV テーブル比較」</strong> タブを選択する。</li>
+        <li>比較元（Old）と比較先（New）のCSV/TSVをそれぞれドラッグ＆ドロップする（Shift-JIS / UTF-8 BOM有無 / EUC-JP を自動判別するため混在比較もそのまま可能）。</li>
+        <li>突合方式で <strong>「キー列で突合」</strong> を選び、<code>商品ID</code> や <code>社員番号</code> などのキー列にチェックを入れる（複数列の複合キーにも対応）。</li>
+        <li><code>更新日時</code> などの不要なノイズ列を <strong>「比較から除外する列」</strong> にチェックし、「差分がある行のみ表示」をオンにする。</li>
+        <li>「差分を比較」をクリックすると、<strong>変更（旧値 → 新値）・追加・削除</strong> が色分け表示される。</li>
+      </ol>
+
+      <h3>監査・レビュー用の差分CSV・HTMLレポートをそのまま出力（Pro機能）</h3>
+      <p>
+        比較結果は、Excelで文字化けしない <strong>差分CSV（UTF-8 BOM付き）</strong> または、そのままメール・チケットへ添付できる <strong>提出用HTML差分レポート（単一ファイル完結）</strong> としてローカル保存できます。毎月の突合ルール（キー列・除外列）もプリセット保存で1クリック再現できます。
+      </p>
+
+      <div class="cta-box">
+        <h2>社外秘CSVの突合と差分レポート作成を100%ローカルで完結</h2>
+        <p>
+          <strong>SoroiDesk Diff</strong> は無料プラン（CSV各ファイル100データ行まで・テキスト300行まで・プリセット1件）ですぐにお試しいただけます。
+          行数無制限・差分CSV出力・提出用HTMLレポート出力・プリセット無制限が必要な場合は、サブスク不要の <strong>$7.00 買い切り</strong>（最大3台）でProライセンスをご利用いただけます。
+        </p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
+          <a class="btn btn-primary" href="https://microsoftedge.microsoft.com/addons/detail/jgccnbflceoopkkihpdehbllpajohcch" target="_blank" rel="noopener noreferrer">Microsoft Edgeに無料インストール</a>
+          <a class="btn btn-outline" href="/#pricing">無料プランとPro($7買い切り)を比較</a>
+        </div>
+      </div>
+
+      <h2>関連ガイド</h2>
+      <ul>
+        <li><a href="/guides/ja/diff-text-config-files-offline">社外秘テキスト・設定ファイル・契約書を外部送信せずオフラインで差分比較する方法</a></li>
+        <li><a href="https://soroidesk-csv.pages.dev/guides/ja/fix-csv-mojibake-offline">ExcelでCSVが文字化けする原因とオフライン修正方法（SoroiDesk CSV）</a></li>
+        <li><a href="/privacy">SoroiDesk Diff のプライバシーとローカル処理の仕組み</a></li>
+      </ul>
+    </article>
+  </main>
+
+  <footer>
+    <a href="/">SoroiDesk Diff</a>
+    <a href="/privacy">Privacy Policy</a>
+    <a href="/terms">Terms of Service</a>
+    <a href="https://soroidesk.pages.dev">SoroiDesk Home</a>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How to Compare Two CSV Files Offline by Key Column (Mixed UTF-8 &amp; Shift-JIS) | SoroiDesk Diff</title>
+  <meta name="description" content="Compare old and new confidential CSV or TSV files completely offline by ID/SKU key columns, ignore timestamp columns, handle mixed Shift-JIS/UTF-8 encodings, and export CSV or HTML diff reports.">
+  <link rel="canonical" href="https://soroidesk-diff.pages.dev/guides/en/compare-two-csv-files-offline-by-key">
+  <link rel="alternate" hreflang="en" href="https://soroidesk-diff.pages.dev/guides/en/compare-two-csv-files-offline-by-key">
+  <link rel="alternate" hreflang="ja" href="https://soroidesk-diff.pages.dev/guides/ja/compare-csv-offline-key-column">
+  <link rel="alternate" hreflang="x-default" href="https://soroidesk-diff.pages.dev/guides/en/compare-two-csv-files-offline-by-key">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="brand" href="/">
+        <img src="/icon128.png" alt="SoroiDesk Diff Logo">
+        <span>SoroiDesk Diff</span>
+      </a>
+      <nav class="nav-links">
+        <a href="/">Product</a>
+        <a href="/#guides">Guides</a>
+        <a href="/#pricing">Pricing</a>
+        <a href="/privacy">Privacy Policy</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">SoroiDesk Diff</a> &gt; Guides &gt; Compare CSV Files Offline by Key Column
+    </nav>
+
+    <article class="doc-card">
+      <h1>How to Compare Two CSV Files Offline by Key Column (Zero File Upload)</h1>
+      <p class="muted">Updated: November 27, 2026 &nbsp;|&nbsp; <a href="/guides/ja/compare-csv-offline-key-column">日本語版を読む</a></p>
+
+      <p>
+        Checking what changed between last month's product catalog, employee roster, or database export and this month's file is a routine operational task.
+        Yet line-by-line diff tools break as soon as row order shifts, and uploading confidential business spreadsheets to free online CSV diff websites is often prohibited by company security policies.
+      </p>
+
+      <h2>1. Why Plain Text Diff &amp; Manual Excel Checks Fail on CSVs</h2>
+      <ul>
+        <li><strong>Reordered rows create false diffs:</strong> If database exports return rows in a different order, line-by-line tools flag unchanged records as deleted and added.</li>
+        <li><strong>Noisy columns hide real changes:</strong> Columns like <code>updated_at</code> or export sequence numbers change on every row, burying actual price, status, or inventory edits.</li>
+        <li><strong>Mixed character encodings:</strong> Comparing a legacy Shift-JIS (CP932) export against a modern UTF-8 CSV causes encoding mismatches or garbled text in Excel.</li>
+      </ul>
+
+      <h2>2. Limitations of Manual Excel Workarounds</h2>
+      <p>
+        While you can import both files via Excel Power Query and build <code>XLOOKUP</code> formulas to flag changes, repeating that setup every week or month is error-prone—especially when columns shift, rows are both added and removed, or you need a clean diff artifact to attach to a review ticket.
+      </p>
+
+      <h2>3. Compare CSV / TSV Tables 100% Locally by Key Column</h2>
+      <p>
+        <strong>SoroiDesk Diff</strong> is a lightweight Microsoft Edge extension that performs all encoding detection, key-column matching, and report exports strictly inside your local browser memory—no file ever leaves your PC.
+      </p>
+      <ol>
+        <li>Open <strong>SoroiDesk Diff</strong> from your Microsoft Edge toolbar and stay on the <strong>CSV / TSV Table Diff</strong> tab.</li>
+        <li>Drag and drop your <strong>Original (Old)</strong> and <strong>Updated (New)</strong> CSV or TSV files (Shift-JIS, UTF-8 with/without BOM, and EUC-JP are detected automatically).</li>
+        <li>Keep <strong>Row Matching</strong> set to <strong>Match by Key Columns</strong> and select one or more identifier columns (such as <code>SKU</code>, <code>Product ID</code>, or <code>Employee ID</code>).</li>
+        <li>Select noisy metadata columns (such as <code>updated_at</code>) under <strong>Columns to Ignore</strong>, and enable <strong>Show changed rows only</strong>.</li>
+        <li>Click <strong>Compare Diff</strong> to inspect color-coded Added, Removed, and Changed rows with exact <code>old &rarr; new</code> cell values.</li>
+      </ol>
+
+      <h3>Export Diff CSV &amp; Standalone HTML Audit Reports (Pro)</h3>
+      <p>
+        Need to hand off results to teammates or auditors? <strong>SoroiDesk Diff Pro</strong> exports either an Excel-safe <strong>Diff CSV (UTF-8 with BOM)</strong> or a <strong>standalone HTML Diff Report</strong> that opens cleanly offline in any browser, plus unlimited saved comparison presets for recurring monthly checks.
+      </p>
+
+      <div class="cta-box">
+        <h2>Diff Confidential CSVs Locally—No Uploads, No Subscription</h2>
+        <p>
+          Try <strong>SoroiDesk Diff</strong> free (up to 100 data rows per CSV, 300 text lines, and 1 saved preset).
+          Upgrade once for <strong>$7.00 one-time</strong> (lifetime license, up to 3 devices) to unlock unlimited rows, Diff CSV export, standalone HTML reports, and unlimited presets.
+        </p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
+          <a class="btn btn-primary" href="https://microsoftedge.microsoft.com/addons/detail/jgccnbflceoopkkihpdehbllpajohcch" target="_blank" rel="noopener noreferrer">Install Free on Microsoft Edge</a>
+          <a class="btn btn-outline" href="/#pricing">Compare Free vs Pro ($7 One-Time)</a>
+        </div>
+      </div>
+
+      <h2>Related Guides</h2>
+      <ul>
+        <li><a href="/guides/en/offline-text-config-diff-tool-browser">How to Diff Confidential Text &amp; Config Files Offline Without Installing Software</a></li>
+        <li><a href="https://soroidesk-csv.pages.dev/guides/en/fix-garbled-csv-utf8-bom-offline">How to Fix Garbled CSV Files in Excel Offline (SoroiDesk CSV)</a></li>
+        <li><a href="/privacy">SoroiDesk Diff Privacy Policy &amp; Local Processing Details</a></li>
+      </ul>
+    </article>
+  </main>
+
+  <footer>
+    <a href="/">SoroiDesk Diff</a>
+    <a href="/privacy">Privacy Policy</a>
+    <a href="/terms">Terms of Service</a>
+    <a href="https://soroidesk.pages.dev">SoroiDesk Home</a>
+  </footer>
+</body>
+</html>

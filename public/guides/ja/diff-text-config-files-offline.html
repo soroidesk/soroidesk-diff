@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>社外秘テキスト・設定ファイル・契約書をオフラインで差分比較する方法 | SoroiDesk Diff</title>
+  <meta name="description" content="WinMergeなどのソフトをインストールできない社用PCで、設定ファイル（JSON/INI/SQL/XML）や契約書・手順書の差分を外部送信ゼロで左右並列比較し、提出用HTMLレポートを保存する方法を解説します。">
+  <link rel="canonical" href="https://soroidesk-diff.pages.dev/guides/ja/diff-text-config-files-offline">
+  <link rel="alternate" hreflang="ja" href="https://soroidesk-diff.pages.dev/guides/ja/diff-text-config-files-offline">
+  <link rel="alternate" hreflang="en" href="https://soroidesk-diff.pages.dev/guides/en/offline-text-config-diff-tool-browser">
+  <link rel="alternate" hreflang="x-default" href="https://soroidesk-diff.pages.dev/guides/en/offline-text-config-diff-tool-browser">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="brand" href="/">
+        <img src="/icon128.png" alt="SoroiDesk Diff Logo">
+        <span>SoroiDesk Diff</span>
+      </a>
+      <nav class="nav-links">
+        <a href="/">製品トップ</a>
+        <a href="/#guides">ガイド一覧</a>
+        <a href="/#pricing">料金</a>
+        <a href="/privacy">プライバシーポリシー</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">SoroiDesk Diff</a> &gt; ガイド（日本語） &gt; テキスト・設定ファイルのオフライン差分比較
+    </nav>
+
+    <article class="doc-card">
+      <h1>社外秘テキスト・設定ファイル・契約書を外部送信せずオフラインで差分比較する方法</h1>
+      <p class="muted">最終更新日: 2026年11月27日 &nbsp;|&nbsp; <a href="/guides/en/offline-text-config-diff-tool-browser">Read in English</a></p>
+
+      <p>
+        サーバーの設定ファイル（<code>.ini</code> / <code>.json</code> / <code>.yaml</code> / <code>.xml</code> / <code>.sql</code>）、運用手順書、契約書の改訂前後など、「どこが1文字変わったのか」を正確に確認したい場面はIT運用・QA・法務・バックオフィス問わず日常的にあります。
+      </p>
+
+      <h2>1. 無料のオンラインテキスト比較サイトを使うリスク</h2>
+      <p>
+        検索上位に出てくるWebの差分比較ツールの多くは、貼り付けたテキストを外部サーバーへ送信したり、アクセスログ・キャッシュ・広告トラッカーと同一ページ上で動作したりします。
+        ホスト名、API設定、個人情報、未公開の契約条項などを含むテキストを外部サイトへ貼り付けることは、企業のセキュリティポリシー違反につながります。
+      </p>
+
+      <h2>2. Windows標準コマンド（fc / PowerShell）の限界</h2>
+      <p>
+        社用PCにWinMergeなどのフリーソフトを入れられない場合、Windows標準の <code>fc</code> コマンドや PowerShell の <code>Compare-Object</code> を使う方法もありますが、実務では次の不便があります。
+      </p>
+      <ul>
+        <li>行内の「どの1文字が変わったか」がハイライトされず見落としやすい</li>
+        <li>Shift-JISとUTF-8が混在するとコマンド出力が文字化けする</li>
+        <li>上司や顧客へ「変更確認のエビデンス」として共有できる見やすいレポートを作れない</li>
+      </ul>
+
+      <h2>3. ブラウザ内100%ローカルで並列比較＆HTMLレポート保存する手順</h2>
+      <p>
+        Microsoft Edge拡張機能 <strong>SoroiDesk Diff</strong> は、Webページ読み取り権限を一切要求せず（最小限の <code>storage</code> 権限のみ）、貼り付けたテキストや読み込んだファイルを完全にローカルメモリ内だけで比較します。
+      </p>
+      <ol>
+        <li><strong>SoroiDesk Diff</strong> を開き、<strong>「テキスト / 設定ファイル比較」</strong> タブへ切り替える。</li>
+        <li>左右のエリアに比較元（Old）と比較先（New）のテキストを貼り付けるか、ファイル（<code>.txt</code>, <code>.md</code>, <code>.json</code>, <code>.ini</code>, <code>.sql</code>, <code>.xml</code> 等）をドラッグ＆ドロップで読み込む。</li>
+        <li>必要に応じて <strong>「行頭・行末の空白を無視」「英字の大文字/小文字を無視」「空行を無視」「差分箇所のみ表示」</strong> にチェックを入れる。</li>
+        <li><strong>「差分を比較」</strong> をクリックすると、左右並列（Side-by-Side）で行番号と文字単位の変更箇所がハイライト表示される。</li>
+      </ol>
+
+      <div class="callout">
+        <strong>変更レビュー・監査の証跡を残したい場合（Pro機能）：</strong> 「提出用HTMLレポート出力」ボタンをクリックすると、差分ハイライトと変更件数サマリーを含む単一HTMLファイルがローカル保存されます。外部リンクに依存しないため、そのまま社内チャット・承認チケット・メールへ添付して共有できます。
+      </div>
+
+      <div class="cta-box">
+        <h2>社外秘テキスト・設定ファイルの差分確認をブラウザ内で安全に</h2>
+        <p>
+          <strong>SoroiDesk Diff</strong> は無料プラン（テキスト300行まで・CSV100データ行まで）からすぐにお試しいただけます。
+          行数無制限の比較と提出用HTMLレポート出力・差分CSV出力は、月額課金なしの <strong>$7.00 買い切り</strong>（最大3台）で解放できます。
+        </p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
+          <a class="btn btn-primary" href="https://microsoftedge.microsoft.com/addons/detail/jgccnbflceoopkkihpdehbllpajohcch" target="_blank" rel="noopener noreferrer">Microsoft Edgeに無料インストール</a>
+          <a class="btn btn-outline" href="/#pricing">無料プランとPro($7買い切り)を比較</a>
+        </div>
+      </div>
+
+      <h2>関連ガイド</h2>
+      <ul>
+        <li><a href="/guides/ja/compare-csv-offline-key-column">社外秘CSVの差分比較をオフラインで行う方法（キー列突合・文字コード混在対応）</a></li>
+        <li><a href="/privacy">SoroiDesk Diff のプライバシーとローカル処理の仕組み</a></li>
+      </ul>
+    </article>
+  </main>
+
+  <footer>
+    <a href="/">SoroiDesk Diff</a>
+    <a href="/privacy">Privacy Policy</a>
+    <a href="/terms">Terms of Service</a>
+    <a href="https://soroidesk.pages.dev">SoroiDesk Home</a>
+  </footer>
+</body>
+</html>

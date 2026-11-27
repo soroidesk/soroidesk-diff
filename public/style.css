@@ -97,3 +97,38 @@ footer {
 }
 footer a { color: #475569; margin: 0 8px; text-decoration: none; }
 footer a:hover { text-decoration: underline; }
+
+/* Guide pages */
+.breadcrumb { font-size: 13px; color: #64748b; margin-bottom: 14px; }
+.breadcrumb a { color: #2563eb; text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+.doc-card h3 { margin-top: 20px; font-size: 15px; color: #0f172a; }
+.doc-card ul, .doc-card ol { padding-left: 22px; }
+.doc-card li { margin-bottom: 6px; }
+.doc-card code { background: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-size: 13px; }
+.callout {
+  background: #f8fafc;
+  border-left: 4px solid #2563eb;
+  padding: 14px 16px;
+  border-radius: 0 8px 8px 0;
+  margin: 18px 0;
+  font-size: 14px;
+}
+.cta-box {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 12px;
+  padding: 20px;
+  margin-top: 28px;
+}
+.cta-box h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; font-size: 18px; }
+.guide-list { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 12px; }
+.guide-list li {
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 14px 16px;
+  background: #f8fafc;
+}
+.guide-list a { font-weight: 700; color: #1d4ed8; text-decoration: none; }
+.guide-list a:hover { text-decoration: underline; }
+.guide-list p { margin: 4px 0 0; font-size: 13px; color: #475569; }
